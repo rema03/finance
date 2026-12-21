@@ -1,18 +1,36 @@
 services:
   finance:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: rema03/finance:latest
     container_name: jimin-finance
     restart: unless-stopped
-    ports:
-      - "${PORT:-8000}:8000"
+    expose:
+      - "8000"
     environment:
       - FINANCE_DB_PATH=/app/data/finance.db
       - FINANCE_BACKUP_DIR=/app/data/backups
       - FINANCE_WEB_DIST=/app/web/dist
+      - CORS_ORIGINS=https://mc.jimindev.com
       # 선택: 환경변수로 고정 비밀번호를 지정하려면 주석을 해제하세요.
       # - APP_PASSWORD=your-secret-password
       # - AUTH_SECRET=change-this-to-a-long-random-string
     volumes:
       - ./data:/app/data
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: jimin-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - finance
+
+volumes:
+  caddy_data:
+  caddy_config:

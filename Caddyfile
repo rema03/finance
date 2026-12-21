@@ -1,0 +1,4 @@
+mc.jimindev.com {
+    encode zstd gzip
+    reverse_proxy finance:8000
+}

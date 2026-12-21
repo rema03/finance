@@ -4,7 +4,49 @@
 
 ---
 
-## 1. 로컬 개발 및 테스트
+## 1. AWS Lightsail 운영 배포 (`https://mc.jimindev.com` + Caddy 자동 HTTPS)
+
+### 1) 사전 준비
+- **DNS 설정**: `mc.jimindev.com`의 `A` 레코드를 Lightsail 인스턴스의 고정 퍼블릭 IP로 연결
+- **Lightsail 방화벽(네트워킹)**:
+  - **TCP `80` (HTTP)**: Let's Encrypt SSL 인증서 발급 및 HTTPS 자동 리다이렉트용 (필수)
+  - **TCP `443` (HTTPS)** (및 선택적 UDP `443` HTTP/3)
+  - 내부 API 포트 `8000`은 Caddy 뒤로 숨겨지므로 외부 방화벽에 열지 않아도 됩니다.
+
+### 2) 서버 설치 및 실행 (Docker Hub `rema03/finance:latest` 사용)
+```bash
+sudo apt-get update && sudo apt-get install -y git docker.io docker-compose-v2
+sudo usermod -aG docker $USER
+# 재로그인 후 진행
+
+git clone https://github.com/rema03/finance.git
+cd finance
+docker compose pull
+docker compose up -d
+```
+- 실행 후 `https://mc.jimindev.com` 으로 접속하면 Caddy가 자동으로 SSL 인증서를 발급하고 가계부 화면이 열립니다.
+- 최초 접속 시 **초기 잠금 비밀번호**를 웹 화면에서 바로 설정할 수 있습니다.
+- SQLite DB(`finance.db`)와 백업(`backups/`)은 서버의 `./data` 폴더에 영속 보관됩니다.
+
+### 3) 새 이미지 배포 업데이트
+로컬 Mac에서 `linux/arm64` 이미지를 Docker Hub로 푸시한 뒤 서버에서:
+```bash
+cd ~/finance
+git pull origin main
+docker compose pull
+docker compose up -d
+```
+
+### 4) 로그 및 상태 확인
+```bash
+docker compose ps
+docker compose logs -f caddy
+docker compose logs -f finance
+```
+
+---
+
+## 2. 로컬 개발 및 테스트
 
 ### 1) 통합 서버 (`server/`)
 ```bash
@@ -33,54 +75,11 @@ swift test
 open dist/JiminFinance.app
 ```
 - 생성된 `macos/dist/JiminFinance.app`을 `/Applications` 폴더로 옮겨 일반 Mac 앱처럼 실행할 수 있습니다.
-- 실행 후 상단 서버 주소에 로컬(`http://127.0.0.1:8000`) 또는 Lightsail 주소를 입력하고 비밀번호로 로그인합니다.
 
 ---
 
-## 2. AWS Lightsail 배포 (Docker 권장)
+## 3. 클라이언트별 접속 방법
 
-### 1) 인스턴스 및 방화벽 준비
-- **Ubuntu 24.04 LTS** 인스턴스 생성 (1GB RAM 이상 권장)
-- Lightsail 콘솔 → **네트워킹**에서 사용할 포트 허용:
-  - 직접 테스트 시: `8000` (TCP)
-  - 도메인 + HTTPS 운영 시: `80` (HTTP), `443` (HTTPS)
-
-### 2) 설치 및 실행
-```bash
-sudo apt-get update && sudo apt-get install -y git docker.io docker-compose-v2
-sudo usermod -aG docker $USER
-# 재로그인 후 진행
-
-git clone https://github.com/rema03/finance.git
-cd finance
-docker compose up -d --build
-```
-- `http://<Lightsail-퍼블릭-IP>:8000` 접속 후 최초 잠금 비밀번호를 설정합니다.
-- SQLite DB(`finance.db`) 및 백업(`backups/`)은 서버의 `./data` 볼륨에 영속 보관됩니다.
-
-### 3) 업데이트 반영
-```bash
-cd ~/finance
-git pull origin main
-docker compose up -d --build
-```
-
----
-
-## 3. HTTPS 설정 권장 (Caddy)
-
-도메인(또는 무료 DuckDNS 등)을 연결하고 Caddy를 사용하면 자동 SSL 인증서로 HTTPS를 적용할 수 있습니다.
-
-```caddyfile
-finance.example.com {
-    reverse_proxy 127.0.0.1:8000
-}
-```
-
----
-
-## 4. 클라이언트별 접속 방법
-
-- **Windows Chrome**: 배포된 주소로 접속 → 주소창 우측 **앱 설치** 버튼으로 데스크톱 웹앱 설치 가능 (행 더블클릭으로 빠른 수정 지원)
-- **iPhone / iPad Safari**: Safari로 접속 → **공유 버튼(□↑)** → **홈 화면에 추가**로 사파리 앱(전체 화면 PWA)처럼 사용
-- **macOS 네이티브 앱**: `JiminFinance.app` 실행 → 서버 주소 입력 후 동일한 비밀번호로 로그인 (세션 토큰은 macOS Keychain에 안전 보관)
+- **Windows Chrome**: `https://mc.jimindev.com` 접속 → 주소창 우측 **앱 설치** 버튼으로 데스크톱 웹앱 설치 가능 (행 더블클릭 수정 지원)
+- **iPhone / iPad Safari**: `https://mc.jimindev.com` 접속 → **공유 버튼(□↑)** → **홈 화면에 추가**로 전체 화면 웹앱처럼 사용
+- **macOS 네이티브 앱**: `JiminFinance.app` 실행 → 서버 주소에 `https://mc.jimindev.com` 입력 후 동일한 비밀번호로 로그인 (세션 토큰은 macOS Keychain에 저장)
