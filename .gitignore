@@ -1,32 +1,32 @@
-# Dependencies
-/node_modules
-/.pnp
-.pnp.*
+# Python
+server/.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
 
-# Next.js
-/.next/
-/out/
+# Node / Web
+web/node_modules/
+web/dist/
+node_modules/
+npm-debug.log*
 
-# Production
-/build
+# macOS SwiftPM & App Bundle
+macos/.build/
+macos/dist/
+macos/.swiftpm/
 
-# Runtime data (개인 가계부 실제 데이터 및 백업은 Git에 올리지 않음)
-/data/
-*.local
+# Runtime SQLite DB & Backups (개인 가계부 실제 데이터 제외)
+data/
+*.db
+*.db-wal
+*.db-shm
 
-# Env files
+# Env & Local
 .env
 .env*.local
-
-# Logs
-npm-debug.log*
-yarn-debug.log*
-pnpm-debug.log*
+*.local
 
 # OS
 .DS_Store
 *.pem
-
-# TypeScript
-*.tsbuildinfo
-next-env.d.ts

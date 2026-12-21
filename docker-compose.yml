@@ -6,10 +6,12 @@ services:
     container_name: jimin-finance
     restart: unless-stopped
     ports:
-      - "${PORT:-3000}:3000"
+      - "${PORT:-8000}:8000"
     environment:
-      - LEDGER_DATA_PATH=/app/data/ledger.json
-      # 선택: 고정 비밀번호를 원하면 주석을 해제하고 입력하세요.
+      - FINANCE_DB_PATH=/app/data/finance.db
+      - FINANCE_BACKUP_DIR=/app/data/backups
+      - FINANCE_WEB_DIST=/app/web/dist
+      # 선택: 환경변수로 고정 비밀번호를 지정하려면 주석을 해제하세요.
       # - APP_PASSWORD=your-secret-password
       # - AUTH_SECRET=change-this-to-a-long-random-string
     volumes:

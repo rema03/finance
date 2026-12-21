@@ -1,0 +1,9 @@
+[project]
+name = "jimin-finance-server"
+version = "1.0.0"
+description = "Jimin Finance unified FastAPI + SQLite backend server"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
